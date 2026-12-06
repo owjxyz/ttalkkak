@@ -80,6 +80,13 @@
           await click(`[role="option"][style*="${font}"]`);
           await escape();
           assert(getComputedStyle(document.getElementById('practice-menu-title')).fontFamily === getComputedStyle(document.getElementById('logo')).fontFamily, `Menu logo must use the main logo font with ${font}`);
+          const track = document.querySelector('.progress-switch-track');
+          if (font === 'NeoDunggeunmo') {
+            assert(getComputedStyle(track).borderRadius === '0px' && getComputedStyle(track, '::before').borderRadius === '0px', 'Pixel mode must keep the track and thumb square');
+          } else if (CSS.supports('corner-shape', 'superellipse(1.15)')) {
+            const trackStyle = getComputedStyle(track);
+            assert(trackStyle.cornerShape === 'superellipse(1.15)' && trackStyle.borderTopLeftRadius === '999px', 'Rounded mode must soften the curve without stretching the capsule ends');
+          }
           assert(document.activeElement.id === 'resume-practice', 'ESC must initially focus Resume');
           await escape();
         }
@@ -90,6 +97,9 @@
         }
         const toggle = () => document.getElementById('toggle-progress');
         assert(toggle().getAttribute('aria-checked') === 'true', 'The toggle must initially show On');
+        const thumbStyle = getComputedStyle(toggle().querySelector('.progress-switch-track'), '::before');
+        const thumbMoves = thumbStyle.transitionProperty === 'transform' && parseFloat(thumbStyle.transitionDuration) > 0;
+        assert(thumbMoves === matchMedia('(prefers-reduced-motion: no-preference)').matches, 'The thumb must animate only when reduced motion is not requested');
         await press('ArrowRight');
         const settingsStayedOpen = state => {
           assert(document.querySelector('#practice-menu[open]'), 'Changing progress visibility must keep settings open');
