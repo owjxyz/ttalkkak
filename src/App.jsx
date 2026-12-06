@@ -679,16 +679,15 @@ function App() {
             }
           }} >
           <div id="current-box">
-            {loadingPhrases && <p role="status">문장을 불러오는 중...</p>}
             {loadError && <p role="alert">{loadError} <button type="button" onClick={() => { setLoadError(''); setLoadingPhrases(true); setLoadAttempt(attempt => attempt + 1); }}>다시 시도</button></p>}
-            <Phrase
+            {loadingPhrases ? <div id="currentPhrase" className="phrase" role="status">문장을 불러오는 중...</div> : <Phrase
               id="currentPhrase"
               phrase={currentPhrase}
               inputLength={text.length}
               wrongIndices={analyzeTyping(currentPhrase, text, isComposing ? activeIndex : -1).wrongIndices}
               activeIndex={activeIndex}
               phraseRef={phraseRef}
-            />
+            />}
             <textarea ref={textInputRef} id="textInput" value={text} spellCheck="false" autoComplete="off" autoCapitalize="off" autoFocus={true} rows={1} style={{ fontFamily: fontFamily }} aria-label="위 문장 따라 입력하기" disabled={!currentPhrase || Boolean(loadError)}
               onInput={(e) => {
                 const input = pendingSpaceRef.current
