@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { colorFields, fontURL, loadWebFont, themeVariables } from './customization.js'
 
-/** @param {{ settings: object, onSave: Function, onDelete: Function, onClose: Function, pixel: boolean, fontFamily: string }} props */
+/** @param {{ settings: object, onSave: Function, onDelete: Function, onClose: Function, pixel: boolean, fontFamily: string, showProgress: boolean, onToggleProgress: Function }} props */
 /* eslint-disable react/prop-types -- Small internal component contract documented above. */
-export default function CustomizationMenu({ settings, onSave, onDelete, onClose, pixel, fontFamily }) {
+export default function CustomizationMenu({ settings, onSave, onDelete, onClose, pixel, fontFamily, showProgress, onToggleProgress }) {
   const [page, setPage] = useState('menu')
   const [editing, setEditing] = useState(false)
   const [editingId, setEditingId] = useState('')
@@ -115,7 +115,7 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
         if (!colorFields.every(([key]) => /^#[\da-f]{6}$/i.test(colors[key]))) throw new Error('색상은 #RRGGBB 형식으로 입력해 주세요.')
         onSave('theme', { id: editingId || undefined, name: name.trim(), ...colors, shadow, textShadow })
       }
-      back()
+      onClose()
     } catch (failure) { setError(failure.message) }
   }
 
@@ -126,6 +126,24 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
     else back()
   }
 
+  function handleKeyDown(e) {
+    if (e.isComposing || e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      if (!e.repeat) escape(e)
+      else e.preventDefault()
+      return
+    }
+    if (page !== 'menu' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    const previous = e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+    if (!previous && e.key !== 'ArrowDown' && e.key !== 'ArrowRight') return
+    const items = [...e.currentTarget.querySelectorAll('button:not(:disabled), a[href]')]
+    const index = items.indexOf(e.target)
+    if (index === -1) return
+    e.preventDefault()
+    items[(index + (previous ? -1 : 1) + items.length) % items.length].focus()
+  }
+
   return <dialog
     ref={dialogRef}
     id="practice-menu"
@@ -133,19 +151,14 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
     style={{ fontFamily }}
     aria-labelledby="practice-menu-title"
     onCancel={escape}
-    onKeyDown={e => {
-      if (e.key !== 'Escape' || e.isComposing || e.nativeEvent.isComposing || e.keyCode === 229) return
-      e.stopPropagation()
-      if (!e.repeat) escape(e)
-      else e.preventDefault()
-    }}
+    onKeyDown={handleKeyDown}
     onClick={e => {
       if (e.target !== e.currentTarget) return
       const bounds = e.currentTarget.getBoundingClientRect()
       if (e.clientX < bounds.left || e.clientX > bounds.right || e.clientY < bounds.top || e.clientY > bounds.bottom) onClose()
     }}
   >
-    <h2 id="practice-menu-title">
+    <h2 id="practice-menu-title" className={page === 'menu' ? 'wordmark' : undefined}>
       {page === 'menu' ? 'ttalkkak' : page === 'font' ? '사용자 지정 글꼴' : '사용자 지정 테마'}
       {editing && <span className="editor-mode">{editingId ? '편집' : '새 항목'}</span>}
     </h2>
@@ -153,7 +166,14 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
       <div className="practice-menu-actions">
         <button id="edit-custom-font" type="button" onClick={() => openList('font')}>사용자 지정 글꼴</button>
         <button id="edit-custom-theme" type="button" onClick={() => openList('theme')}>사용자 지정 테마</button>
+        <button id="toggle-progress" type="button" role="switch" aria-checked={showProgress} onClick={() => {
+          try { onToggleProgress() }
+          catch (failure) { setError(failure.message) }
+        }}>
+          진행 표시줄 <span aria-hidden="true">{showProgress ? 'ON' : 'OFF'}</span>
+        </button>
       </div>
+      {error && <p role="alert" className="menu-error">{error}</p>}
       <div className="editor-actions">
         <button id="resume-practice" type="button" onClick={onClose}>연습 계속하기</button>
         <a id="github-repository" href="https://github.com/owjxyz/ttalkkak" target="_blank" rel="noopener noreferrer"><span className="repository-label"><svg className="github-logo" viewBox="0 0 16 16" aria-hidden="true"><use href={`${import.meta.env.BASE_URL}assets/github.svg#github-mark`} /></svg>GitHub Repo</span><span className="sr-only"> (새 탭)</span></a>
@@ -207,7 +227,7 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
           </div>)}
         </div>
         <div className="custom-theme-preview" style={themeVariables({ ...Object.fromEntries(colorFields.map(([key]) => [key, /^#[\da-f]{6}$/i.test(colors[key]) ? colors[key] : '#000000'])), shadow, textShadow })}>
-          <span className="custom-preview-logo">ttalkkak</span>
+          <span className="custom-preview-logo wordmark">ttalkkak</span>
           <div className="custom-preview-panel">작은 <span className="custom-preview-error">리듬</span>으로 이어지는 하루.<div className="custom-preview-input">작은 리듬<span aria-hidden="true">│</span></div><div className="custom-preview-progress" /></div>
         </div>
       </>}

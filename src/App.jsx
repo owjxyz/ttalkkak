@@ -64,11 +64,11 @@ function App() {
     const saved = readPreference('Theme', 'dark');
     return themeOptions.some(option => option.value === saved) || customization.themes.some(item => item.id === saved) ? saved : 'dark';
   });
+  const [showProgress, setShowProgress] = useState(() => readPreference('ShowProgress', 'true') !== 'false');
   const [webFont, setWebFont] = useState(null);
   const [settingsError, setSettingsError] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const pausedAtRef = useRef(null);
-  const returnFocusRef = useRef(null);
   const inputSelectionRef = useRef(null);
   const customFont = customization.fonts.find(item => item.id === font);
   const customTheme = customization.themes.find(item => item.id === theme);
@@ -100,7 +100,6 @@ function App() {
   const fontListRef = useRef(null);
   const openMenu = useCallback(() => {
     if (pausedAtRef.current !== null) return;
-    returnFocusRef.current = document.activeElement;
     const input = textInputRef.current;
     inputSelectionRef.current = input ? [input.selectionStart, input.selectionEnd, input.selectionDirection] : null;
     pausedAtRef.current = Date.now();
@@ -116,10 +115,18 @@ function App() {
     pausedAtRef.current = null;
     document.getElementById('practice-menu')?.close();
     setMenuOpen(false);
-    const target = returnFocusRef.current?.id === 'date' ? textInputRef.current : returnFocusRef.current;
+    const target = textInputRef.current;
     target?.focus({ preventScroll: true });
-    if (target === textInputRef.current && inputSelectionRef.current) target.setSelectionRange(...inputSelectionRef.current);
+    if (target && inputSelectionRef.current) target.setSelectionRange(...inputSelectionRef.current);
   }, []);
+
+  function toggleProgress() {
+    const next = !showProgress;
+    try { localStorage.setItem('ShowProgress', String(next)); }
+    catch { throw new Error('진행 표시줄 설정을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'); }
+    setShowProgress(next);
+    closeMenu();
+  }
 
   function persistCustomization(next, preferenceKey, selection) {
     const previous = readPreference(preferenceKey, null);
@@ -267,7 +274,7 @@ function App() {
     }
     setFont(nextFont);
     setOpenedSelector('');
-    document.getElementById('fontSelector')?.focus();
+    textInputRef.current?.focus({ preventScroll: true });
   }, []);
 
   const applyThemeSelection = useCallback((nextTheme) => {
@@ -275,6 +282,7 @@ function App() {
     catch { setSettingsError('테마 선택을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'); return; }
     setTheme(nextTheme);
     setOpenedSelector('');
+    textInputRef.current?.focus({ preventScroll: true });
   }, []);
 
   function getFontLabel(fontValue) {
@@ -291,6 +299,7 @@ function App() {
     setBest('0');
     localStorage.setItem('Best', '0');
     setBestMenu(prev => ({ ...prev, visible: false }));
+    textInputRef.current?.focus({ preventScroll: true });
   }
 
   function openBestContextMenu(e) {
@@ -755,9 +764,9 @@ function App() {
               onPaste={(e) => {
                 e.preventDefault();
               }} />
-            <div className="phrase-progress" role="progressbar" aria-label="문장 진행도" aria-valuemin="0" aria-valuemax="100" aria-valuenow={currentPhrase ? Math.min(100, Math.floor(text.length / currentPhrase.length * 100)) : 0}>
+            {showProgress && <div className="phrase-progress" role="progressbar" aria-label="문장 진행도" aria-valuemin="0" aria-valuemax="100" aria-valuenow={currentPhrase ? Math.min(100, Math.floor(text.length / currentPhrase.length * 100)) : 0}>
               <div style={{ width: `${currentPhrase ? Math.min(100, text.length / currentPhrase.length * 100) : 0}%` }} />
-            </div>
+            </div>}
           </div>
         </div>
 
@@ -779,7 +788,7 @@ function App() {
       </div>
 
       {settingsError && <p role="alert" className="settings-notice">{settingsError} <button type="button" onClick={() => setSettingsError('')}>닫기</button></p>}
-      {menuOpen && <CustomizationMenu settings={customization} onSave={saveCustomization} onDelete={deleteCustomization} onClose={closeMenu} pixel={isPixel} fontFamily={fontFamily} />}
+      {menuOpen && <CustomizationMenu settings={customization} onSave={saveCustomization} onDelete={deleteCustomization} onClose={closeMenu} pixel={isPixel} fontFamily={fontFamily} showProgress={showProgress} onToggleProgress={toggleProgress} />}
 
       <div id="preloader">
         <span style={{ fontFamily: "GowunDodum" }}>고운돋움</span>

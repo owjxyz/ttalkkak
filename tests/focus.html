@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#343434">
+    <title>Typing focus regression check</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <pre id="result" style="position:fixed;top:0;left:0;z-index:99999;white-space:pre-wrap"></pre>
+    <script type="module">
+      // Run npm run dev and open /ttalkkak/tests/focus.html.
+      import React from 'react';
+      import { createRoot } from 'react-dom/client';
+      import '../src/index.css';
+      import App from '../src/App.jsx';
+
+      const keys = ['Font', 'Theme', 'Best', 'Customization', 'ShowProgress'];
+      const backup = keys.map(key => localStorage.getItem(key));
+      keys.forEach(key => localStorage.removeItem(key));
+      localStorage.setItem('Best', '123');
+      const root = createRoot(document.getElementById('root'));
+      const settle = async () => { for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame); };
+      const assert = (ok, message) => { if (!ok) throw new Error(message); };
+      const click = async selector => { document.querySelector(selector).click(); await settle(); };
+      const press = async key => {
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        await settle();
+      };
+      const escape = () => press('Escape');
+      try {
+        root.render(React.createElement(App));
+        for (let i = 0; i < 300 && document.getElementById('textInput')?.disabled !== false; i++) {
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        const typing = document.getElementById('textInput');
+        assert(typing && !typing.disabled, 'Typing input must be ready');
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(typing, '타자');
+        typing.dispatchEvent(new Event('input', { bubbles: true }));
+        await settle();
+        typing.setSelectionRange(0, 1, 'backward');
+        const resumed = action => {
+          assert(document.activeElement === typing, `${action}: must focus typing`);
+          assert(typing.value === '타자' && typing.selectionStart === 0 && typing.selectionEnd === 1 && typing.selectionDirection === 'backward', `${action}: must preserve text and selection`);
+        };
+        for (const font of ['GowunBatang', 'GowunBatang']) {
+          await click('#fontSelector');
+          await click(`[role="option"][style*="${font}"]`);
+          resumed('Font selection/reselection');
+        }
+        for (const theme of ['light', 'light']) {
+          await click('#themeSelector');
+          await click(`[data-theme="${theme}"]`);
+          resumed('Theme selection/reselection');
+        }
+        await click('#best');
+        await click('#best-context-menu button');
+        assert(document.getElementById('best').textContent === '0' && !document.getElementById('best-context-menu'), 'Reset must clear Best and close its menu');
+        resumed('Best reset');
+        for (const trigger of ['fontSelector', 'themeSelector', 'best', 'date']) {
+          document.getElementById(trigger).focus();
+          await escape();
+          await click('#resume-practice');
+          resumed(`Resume after ESC from ${trigger}`);
+          document.getElementById(trigger).focus();
+          await escape();
+          await escape();
+          resumed(`Close with ESC from ${trigger}`);
+        }
+        await click('#date');
+        await click('#resume-practice');
+        resumed('Resume after date click');
+
+        const progress = () => document.querySelector('[role="progressbar"]');
+        const progressValue = progress()?.getAttribute('aria-valuenow');
+        assert(Number(progressValue) > 0, 'The progress bar must show current progress by default');
+        for (const font of ['GowunBatang', 'NeoDunggeunmo']) {
+          await click('#fontSelector');
+          await click(`[role="option"][style*="${font}"]`);
+          await escape();
+          assert(getComputedStyle(document.getElementById('practice-menu-title')).fontFamily === getComputedStyle(document.getElementById('logo')).fontFamily, `Menu logo must use the main logo font with ${font}`);
+          assert(document.activeElement.id === 'resume-practice', 'ESC must initially focus Resume');
+          await escape();
+        }
+        await escape();
+        for (const [key, expected] of [['ArrowRight', 'github-repository'], ['ArrowDown', 'edit-custom-font'], ['ArrowDown', 'edit-custom-theme'], ['ArrowDown', 'toggle-progress'], ['ArrowDown', 'resume-practice'], ['ArrowUp', 'toggle-progress'], ['ArrowLeft', 'edit-custom-theme']]) {
+          await press(key);
+          assert(document.activeElement.id === expected, `${key} must focus ${expected}`);
+        }
+        const toggle = () => document.getElementById('toggle-progress');
+        assert(toggle().getAttribute('aria-checked') === 'true', 'The toggle must initially show On');
+        await click('#toggle-progress');
+        resumed('Turning progress off');
+        assert(!progress(), 'Turning progress off must hide the bar');
+        await click('#date');
+        assert(toggle().getAttribute('aria-checked') === 'false', 'Reopening settings must show Off');
+        await click('#toggle-progress');
+        resumed('Turning progress on');
+        assert(progress()?.getAttribute('aria-valuenow') === progressValue, 'Turning progress on must restore current progress');
+        await click('#date');
+        await click('#toggle-progress');
+        root.render(null);
+        await settle();
+        root.render(React.createElement(App));
+        await settle();
+        await click('#date');
+        assert(!progress() && toggle().getAttribute('aria-checked') === 'false', 'Turning progress off must survive reloading the app');
+        document.getElementById('result').textContent = 'PASS: practice focus, settings logo, arrow navigation, and progress visibility and persistence';
+      } catch (error) {
+        document.getElementById('result').textContent = `FAIL: ${error.message}`;
+        console.error(error);
+      } finally {
+        root.unmount();
+        keys.forEach((key, index) => backup[index] === null ? localStorage.removeItem(key) : localStorage.setItem(key, backup[index]));
+      }
+    </script>
+  </body>
+</html>

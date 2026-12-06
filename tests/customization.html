@@ -33,8 +33,9 @@
       const click = async id => {
         document.getElementById(id).click(); await settle();
         if (id.startsWith('save-custom-') && !document.getElementById(id)) {
-          assert(document.querySelector('.saved-presets'), 'Save must return to the preset list');
-          key(document.activeElement, 'Escape'); await settle();
+          assert(!document.querySelector('dialog[open]'), 'Save and apply must close the settings menu');
+          assert(document.activeElement.id === 'textInput', 'Save and apply must restore typing focus');
+          await click('date');
         }
       };
       const openNew = async kind => {

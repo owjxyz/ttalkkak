@@ -26,6 +26,10 @@
       const near = (actual, expected) => Math.abs(actual - expected) < 1;
       try {
         await settle();
+        for (let i = 0; i < 300 && document.getElementById('textInput')?.disabled !== false; i++) {
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        assert(!document.getElementById('textInput').disabled, 'Typing input must be ready before testing focus');
         document.getElementById('fontSelector').click();
         await settle();
         const menu = document.getElementById('fontMenu');
@@ -80,7 +84,7 @@
         await settle();
         assert(!document.getElementById('fontMenu'), 'Selection must close the menu');
         assert(document.getElementById('boxes').style.fontFamily === 'NeoDunggeunmo', 'Selection must apply the font');
-        assert(document.activeElement.id === 'fontSelector', 'Selection must return focus to the trigger');
+        assert(document.activeElement.id === 'textInput', 'Selection must return focus to typing');
         document.getElementById('fontSelector').click();
         await settle();
         assert(document.activeElement.textContent.includes('Neo둥근모'), 'Reopening must focus the selected font');
