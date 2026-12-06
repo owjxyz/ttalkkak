@@ -668,6 +668,37 @@ kbd { font: inherit; font-size: 0.8em; opacity: 0.7; }
 .practice-menu button:hover, .practice-menu a:hover { background: color-mix(in srgb, var(--theme-menu-panel), var(--theme-text) 12%); }
 .practice-menu button:disabled { opacity: 0.45; cursor: default; }
 .practice-menu :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.progress-switch-indicator {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  font-size: 12px;
+}
+.progress-switch-track {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  padding: 3px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+}
+.progress-switch-track::before {
+  content: '';
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentColor;
+  border-radius: inherit;
+  background: currentColor;
+}
+[aria-checked='true'] .progress-switch-track { justify-content: flex-end; background: currentColor; }
+[aria-checked='true'] .progress-switch-track::before { color: var(--theme-background); }
+.pixel .progress-switch-track { border-radius: 0; }
+
 .menu-hint { font-size: 12px; opacity: 0.75; }
 .menu-error { font-size: 14px; }
 .editor-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 20px; }

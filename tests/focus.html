@@ -90,16 +90,24 @@
         }
         const toggle = () => document.getElementById('toggle-progress');
         assert(toggle().getAttribute('aria-checked') === 'true', 'The toggle must initially show On');
+        await press('ArrowRight');
+        const settingsStayedOpen = state => {
+          assert(document.querySelector('#practice-menu[open]'), 'Changing progress visibility must keep settings open');
+          assert(document.activeElement === toggle(), 'Changing progress visibility must keep focus on the switch');
+          assert(toggle().getAttribute('aria-checked') === state, `The switch must show ${state}`);
+        };
         await click('#toggle-progress');
-        resumed('Turning progress off');
+        settingsStayedOpen('false');
         assert(!progress(), 'Turning progress off must hide the bar');
-        await click('#date');
-        assert(toggle().getAttribute('aria-checked') === 'false', 'Reopening settings must show Off');
         await click('#toggle-progress');
-        resumed('Turning progress on');
+        settingsStayedOpen('true');
         assert(progress()?.getAttribute('aria-valuenow') === progressValue, 'Turning progress on must restore current progress');
+        await click('#resume-practice');
+        resumed('Resume after changing progress visibility');
         await click('#date');
         await click('#toggle-progress');
+        await escape();
+        resumed('Close with ESC after changing progress visibility');
         root.render(null);
         await settle();
         root.render(React.createElement(App));

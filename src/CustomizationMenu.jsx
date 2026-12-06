@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { colorFields, fontURL, loadWebFont, themeVariables } from './customization.js'
+import ProgressSwitch from './ProgressSwitch.jsx'
 
 /** @param {{ settings: object, onSave: Function, onDelete: Function, onClose: Function, pixel: boolean, fontFamily: string, showProgress: boolean, onToggleProgress: Function }} props */
 /* eslint-disable react/prop-types -- Small internal component contract documented above. */
@@ -166,12 +167,13 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
       <div className="practice-menu-actions">
         <button id="edit-custom-font" type="button" onClick={() => openList('font')}>사용자 지정 글꼴</button>
         <button id="edit-custom-theme" type="button" onClick={() => openList('theme')}>사용자 지정 테마</button>
-        <button id="toggle-progress" type="button" role="switch" aria-checked={showProgress} onClick={() => {
-          try { onToggleProgress() }
+        <ProgressSwitch checked={showProgress} onToggle={() => {
+          try {
+            onToggleProgress()
+            setError('')
+          }
           catch (failure) { setError(failure.message) }
-        }}>
-          진행 표시줄 <span aria-hidden="true">{showProgress ? 'ON' : 'OFF'}</span>
-        </button>
+        }} />
       </div>
       {error && <p role="alert" className="menu-error">{error}</p>}
       <div className="editor-actions">
