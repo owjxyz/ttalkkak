@@ -92,8 +92,12 @@
         root.render(React.createElement(App));
         await waitFor(() => document.getElementById('textInput')?.disabled === false);
         const input = document.getElementById('textInput');
-        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, '!');
-        input.dispatchEvent(new Event('input', { bubbles: true })); await settle();
+        const type = async value => {
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, value);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          await settle();
+        };
+        await type('!');
         for (const [value, sample] of Object.entries(samples)) {
           await select(value); await checkTheme(sample);
         }
@@ -108,7 +112,15 @@
         await checkTheme(samples.dark);
         await select(custom.id); await checkTheme(custom);
         assert(media.listeners.size === 0, 'Leaving System must remove its OS listener');
-        document.getElementById('result').textContent = 'PASS: built-in/custom palettes, selector previews, ESC defaults, metadata and System light/dark changes';
+
+        const characters = document.querySelectorAll('#currentPhrase .word');
+        const wrong = index => characters[index].textContent === '!' ? '?' : '!';
+        await type(wrong(0) + wrong(1) + wrong(2) + characters[3].textContent + wrong(4));
+        const radii = () => [...document.querySelectorAll('#currentPhrase .wrong')].map(char => getComputedStyle(char).borderRadius).join(', ');
+        assert(radii() === '3px 0px 0px 3px, 0px, 0px 3px 3px 0px, 3px', `Adjacent errors must only round their outer corners: ${radii()}`);
+        await type(wrong(0) + characters[1].textContent + wrong(2));
+        assert(radii() === '3px, 3px', 'Correcting the middle error must restore both neighbors’ rounded corners');
+        document.getElementById('result').textContent = 'PASS: built-in/custom palettes, selector previews, ESC defaults, metadata, System light/dark changes and adjacent error corners';
       } catch (error) {
         document.getElementById('result').textContent = `FAIL: ${error.message}`;
         console.error(error);
