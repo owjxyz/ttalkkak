@@ -120,7 +120,25 @@
         assert(radii() === '3px 0px 0px 3px, 0px, 0px 3px 3px 0px, 3px', `Adjacent errors must only round their outer corners: ${radii()}`);
         await type(wrong(0) + characters[1].textContent + wrong(2));
         assert(radii() === '3px, 3px', 'Correcting the middle error must restore both neighbors’ rounded corners');
-        document.getElementById('result').textContent = 'PASS: built-in/custom palettes, selector previews, ESC defaults, metadata, System light/dark changes and adjacent error corners';
+
+        const selection = document.getSelection();
+        const before = characters[0].firstChild;
+        selection.setBaseAndExtent(characters[4].firstChild, 0, before, before.length);
+        await settle();
+        const selected = [...characters].filter(char => getComputedStyle(char).backgroundColor === rgb(custom.accent));
+        assert(selected.length === 3 && selected[0] === characters[1] && selected[2] === characters[3], 'Only the three characters in the native selection must use the selection background');
+        assert(selected.map(char => getComputedStyle(char).borderRadius).join(', ') === '3px 0px 0px 3px, 0px, 0px 3px 3px 0px', 'A selected run must round only its outer corners');
+        assert(getComputedStyle(selected[0], '::selection').backgroundColor === 'rgba(0, 0, 0, 0)', 'The native selection must not paint over the rounded background');
+        assert(selection.toString() === selected.map(char => char.textContent).join(''), 'The original text must remain selected and copyable');
+        const next = document.querySelector('#nextPhrase .word');
+        selection.selectAllChildren(next);
+        await settle();
+        assert(getComputedStyle(next).backgroundColor === rgb(custom.accent) && getComputedStyle(next).borderRadius === '3px', 'A single selected character in the next phrase must round all corners');
+        assert(radii() === '3px, 3px' && getComputedStyle(characters[2]).color === rgb(custom.error), 'Moving the selection must restore the original error highlight');
+        selection.removeAllRanges();
+        await settle();
+        assert(getComputedStyle(next).borderRadius === '0px', 'Clearing the native selection must clear the highlight');
+        document.getElementById('result').textContent = 'PASS: built-in/custom palettes, selector previews, ESC defaults, metadata, System light/dark changes, error and text selection corners';
       } catch (error) {
         document.getElementById('result').textContent = `FAIL: ${error.message}`;
         console.error(error);

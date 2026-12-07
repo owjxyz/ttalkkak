@@ -18,12 +18,40 @@ const fontOptions = [
 ];
 
 /**
- * @param {{ id: string, phrase?: string, inputLength?: number, wrongIndices?: number[], activeIndex?: number, phraseRef?: import('react').RefObject<HTMLDivElement> }} props
+ * @param {{ id: string, phrase?: string, inputLength?: number, wrongIndices?: number[], activeIndex?: number }} props
  */
 /* eslint-disable react/prop-types -- Phrase's small internal props contract is documented above without a runtime dependency. */
 function Phrase(props) {
   const wrongIndices = props.wrongIndices || [];
-  return <div ref={props.phraseRef} id={props.id} className='phrase'>
+  const phraseRef = useRef(null);
+  const [selected, setSelected] = useState([]);
+
+  useEffect(() => {
+    const phrase = phraseRef.current;
+    function updateSelection() {
+      const selection = document.getSelection();
+      const ranges = selection && !selection.isCollapsed
+        ? Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index))
+          .filter(range => !range.collapsed && range.intersectsNode(phrase))
+        : [];
+      if (!ranges.length) {
+        setSelected(previous => previous.length ? [] : previous);
+        return;
+      }
+
+      setSelected(Array.from(phrase.children, ({ firstChild: text }) => ranges.some(range =>
+        range.intersectsNode(text)
+        && (range.startContainer !== text || range.startOffset < text.length)
+        && (range.endContainer !== text || range.endOffset > 0)
+      )));
+    }
+
+    updateSelection();
+    document.addEventListener('selectionchange', updateSelection);
+    return () => document.removeEventListener('selectionchange', updateSelection);
+  }, [props.phrase]);
+
+  return <div ref={phraseRef} id={props.id} className='phrase'>
     {(props.phrase || '').split('').map((character, index) => (
       <span
         key={index}
@@ -31,6 +59,7 @@ function Phrase(props) {
           'word',
           index < props.inputLength ? 'typed' : '',
           wrongIndices.includes(index) ? 'wrong' : '',
+          selected[index] ? 'selected' : '',
           index === props.activeIndex ? 'active' : '',
         ].filter(Boolean).join(' ')}
       >{character}</span>
@@ -94,7 +123,6 @@ function App() {
   const [showFontScrollBottomIndicator, setShowFontScrollBottomIndicator] = useState(false);
   const [focusedThemeIndex, setFocusedThemeIndex] = useState(-1);
   const textInputRef = useRef(null);
-  const phraseRef = useRef(null);
   const fontMenuRef = useRef(null);
   const themeMenuRef = useRef(null);
   const fontListRef = useRef(null);
@@ -694,7 +722,6 @@ function App() {
               inputLength={text.length}
               wrongIndices={analyzeTyping(currentPhrase, text, isComposing ? activeIndex : -1).wrongIndices}
               activeIndex={activeIndex}
-              phraseRef={phraseRef}
             />}
             <textarea ref={textInputRef} id="textInput" value={text} spellCheck="false" autoComplete="off" autoCapitalize="off" autoFocus={true} rows={1} style={{ fontFamily: fontFamily }} aria-label="위 문장 따라 입력하기" disabled={!currentPhrase || Boolean(loadError)}
               onInput={(e) => {

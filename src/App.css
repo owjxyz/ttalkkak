@@ -372,7 +372,7 @@
   white-space: pre;
 }
 
-#currentPhrase .word:not(.typed):not(.active) {
+#currentPhrase .word:not(.typed, .active, .selected) {
   opacity: 0.68;
 }
 
@@ -388,15 +388,21 @@
 .wrong {
   color: var(--theme-error);
   background: var(--theme-error-background);
+}
+
+.wrong,
+.word.selected {
   border-radius: 3px;
 }
 
-.wrong + .wrong {
+.wrong:not(.selected) + .wrong:not(.selected),
+.word.selected + .word.selected {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
 
-.wrong:has(+ .wrong) {
+.wrong:not(.selected):has(+ .wrong:not(.selected)),
+.word.selected:has(+ .word.selected) {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
@@ -449,6 +455,17 @@
 #textInput::selection, .phrase span::selection {
   background: var(--theme-selection);
   color: var(--theme-selection-text);
+}
+
+@media (forced-colors: none) {
+  .word.selected {
+    background: var(--theme-selection);
+    color: var(--theme-selection-text);
+  }
+
+  .word.selected::selection {
+    background: transparent;
+  }
 }
 
 ::selection {
