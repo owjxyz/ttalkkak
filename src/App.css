@@ -395,6 +395,14 @@
   border-radius: 3px;
 }
 
+@supports (corner-shape: superellipse(1.8)) {
+  .wrong,
+  .word.selected {
+    border-radius: 6px;
+    corner-shape: superellipse(1.8);
+  }
+}
+
 .wrong:not(.selected) + .wrong:not(.selected),
 .word.selected + .word.selected {
   border-start-start-radius: 0;
