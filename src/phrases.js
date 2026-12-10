@@ -1,7 +1,7 @@
 export async function loadPhrases(url, signal, fetcher = fetch) {
   let data
   try {
-    const response = await fetcher(url, { signal })
+    const response = await fetcher(url, { signal, cache: 'no-store' })
     if (!response.ok) throw new Error('Request failed')
     data = await response.json()
   } catch (error) {

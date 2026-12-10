@@ -2,6 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loadPhrases, randomOtherIndex } from './phrases.js'
 
+test('phrase requests bypass the browser HTTP cache', async () => {
+  let options
+  await loadPhrases('/phrase.json', undefined, async (url, requestOptions) => {
+    assert.equal(url, '/phrase.json')
+    options = requestOptions
+    return { ok: true, json: async () => ({ quotes: ['타자 연습'] }) }
+  })
+  assert.equal(options.cache, 'no-store')
+})
+
 test('loading failure reports a usable error', async () => {
   await assert.rejects(loadPhrases('/phrase.json', undefined, async () => ({ ok: false })), /문장을 불러오지 못했습니다/)
 })
