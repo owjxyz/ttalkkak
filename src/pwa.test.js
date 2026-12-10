@@ -3,6 +3,28 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { build } from 'vite'
+import { watchAppPath } from './pwa.js'
+
+test('an existing tab follows the installed app path when its window mode changes', () => {
+  const base = '/ttalkkak/'
+  const appPath = `${base}app/`
+
+  for (const [pathname, standalone, expected] of [[base, false, appPath], [appPath, true, base]]) {
+    const mode = Object.assign(new EventTarget(), { matches: standalone })
+    const redirects = []
+    const browser = {
+      location: { pathname, replace: url => redirects.push(url) },
+      navigator: {},
+      matchMedia: () => mode,
+    }
+
+    assert.equal(watchAppPath(browser, base, appPath), true)
+    assert.deepEqual(redirects, [])
+    mode.matches = !standalone
+    mode.dispatchEvent(new Event('change'))
+    assert.deepEqual(redirects, [expected])
+  }
+})
 
 test('the production service worker serves the installed start URL and leaves the browser home uncached', async () => {
   const { output } = await build({ build: { write: false }, logLevel: 'silent' })
