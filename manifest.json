@@ -25,6 +25,13 @@
     "id": "/ttalkkak/index.html",
     "start_url": "./app/",
     "scope": "./",
+    "related_applications": [
+        {
+            "platform": "webapp",
+            "url": "./manifest.json",
+            "id": "https://owjxyz.github.io/ttalkkak/index.html"
+        }
+    ],
     "display": "standalone",
     "orientation": "any",
     "background_color": "#343434",

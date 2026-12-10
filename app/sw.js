@@ -1,5 +1,5 @@
-const REVISION = 'e0edb0b0d10963ea'
-const FILES = ["app/","assets/apple-touch-icon.png","assets/favicon-16.png","assets/favicon-32.png","assets/favicon.svg","assets/github.svg","assets/index-BF8uXRvz.css","assets/index-Dr2JdxiF.js","assets/ttalkkak.png","assets/ttalkkak192x192.png","assets/ttalkkak512x512.png","manifest.json","phrase.json"]
+const REVISION = 'ed53f8bf78852262'
+const FILES = ["app/","assets/apple-touch-icon.png","assets/favicon-16.png","assets/favicon-32.png","assets/favicon.svg","assets/github.svg","assets/index-CL9esy8m.css","assets/index-DiOHGjVk.js","assets/ttalkkak.png","assets/ttalkkak192x192.png","assets/ttalkkak512x512.png","manifest.json","phrase.json"]
 /* global REVISION, FILES -- Injected by the production build. */
 const scope = new URL(self.registration.scope)
 const cachePrefix = `ttalkkak-precache:${scope.pathname}:`
