@@ -1,5 +1,7 @@
 {
     "name": "ttalkkak",
+    "short_name": "ttalkkak",
+    "lang": "ko",
     "icons": [
         {
             "src": "./assets/ttalkkak192x192.png",
@@ -20,8 +22,11 @@
             "purpose": "any"
         }
     ],
-    "start_url": "./index.html",
+    "id": "/ttalkkak/index.html",
+    "start_url": "./app/",
+    "scope": "./",
     "display": "standalone",
     "orientation": "any",
-    "background_color": "#343434"
+    "background_color": "#343434",
+    "theme_color": "#343434"
 }

@@ -643,7 +643,8 @@ kbd { font: inherit; font-size: 0.8em; opacity: 0.7; }
 .practice-menu.theme-editor[open] { display: flex; flex-direction: column; overflow: hidden; }
 .theme-editor > * { flex-shrink: 0; }
 .theme-editor .custom-color-fields { flex-shrink: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: 8px -4px; }
-.practice-menu h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 16px; font-size: 22px; }
+.practice-menu-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.practice-menu h2 { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 22px; }
 .editor-mode { flex-shrink: 0; font-size: 15px; }
 .practice-menu p { line-height: 1.6; }
 .practice-menu label { display: block; margin: 12px 0 6px; font-size: 14px; }
@@ -772,7 +773,10 @@ kbd { font: inherit; font-size: 0.8em; opacity: 0.7; }
 .settings-notice button { margin-left: 8px; color: inherit; background: transparent; border: 2px solid currentColor; cursor: pointer; }
 
 .practice-menu.pixel, .practice-menu.pixel input, .practice-menu.pixel button, .practice-menu.pixel a, .practice-menu.pixel .custom-theme-preview, .practice-menu.pixel .custom-preview-panel { border-radius: 0; }
-@media (max-width: 450px) { .practice-menu { padding: 20px; } .custom-color-row { grid-template-columns: 1fr 40px 88px; gap: 6px; } }
+@media (max-width: 450px) {
+  .practice-menu { inset-inline: 16px auto; margin-inline: 0; padding: 20px; }
+  .custom-color-row { grid-template-columns: 1fr 40px 88px; gap: 6px; }
+}
 
 .saved-presets { margin-bottom: 20px; }
 .saved-presets ul { list-style: none; padding: 0; margin: 0 0 12px; max-height: 180px; overflow-y: auto; overscroll-behavior: contain; }
@@ -780,5 +784,13 @@ kbd { font: inherit; font-size: 0.8em; opacity: 0.7; }
 .preset-name { min-width: 0; overflow-wrap: anywhere; }
 .preset-row-actions { display: flex; flex-shrink: 0; gap: 8px; }
 
-.repository-label { display: inline-flex; align-items: center; gap: 10px; }
-.github-logo { width: 20px; height: 20px; flex-shrink: 0; fill: currentColor; }
+#github-repository { border: 0; padding: 4px 6px; gap: 6px; background: transparent; font-size: 14px; white-space: nowrap; }
+#github-repository:hover { text-decoration: underline; }
+#install-app { gap: 6px; }
+.github-logo { width: 20px; height: 20px; }
+.github-logo, .external-link-icon, .download-icon { flex-shrink: 0; fill: currentColor; }
+
+@media (max-width: 375px) {
+  #github-repository { gap: 4px; padding-inline: 0; }
+  #resume-practice, #install-app { padding-inline: 8px; }
+}

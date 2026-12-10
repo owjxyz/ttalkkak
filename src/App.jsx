@@ -97,6 +97,8 @@ function App() {
   const [webFont, setWebFont] = useState(null);
   const [settingsError, setSettingsError] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [appInstalled, setAppInstalled] = useState(() => navigator.standalone || matchMedia('(display-mode: standalone)').matches);
   const pausedAtRef = useRef(null);
   const inputSelectionRef = useRef(null);
   const customFont = customization.fonts.find(item => item.id === font);
@@ -153,6 +155,35 @@ function App() {
     try { localStorage.setItem('ShowProgress', String(next)); }
     catch { throw new Error('진행 표시줄 설정을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'); }
     setShowProgress(next);
+  }
+
+  useEffect(() => {
+    function captureInstallPrompt(event) {
+      event.preventDefault();
+      setInstallPrompt(event);
+    }
+    function markInstalled() {
+      if (document.activeElement?.id === 'install-app') {
+        document.getElementById('resume-practice')?.focus({ preventScroll: true });
+      }
+      setInstallPrompt(null);
+      setAppInstalled(true);
+    }
+    window.addEventListener('beforeinstallprompt', captureInstallPrompt);
+    window.addEventListener('appinstalled', markInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', captureInstallPrompt);
+      window.removeEventListener('appinstalled', markInstalled);
+    };
+  }, []);
+
+  async function promptInstall() {
+    if (!installPrompt) return false;
+    setInstallPrompt(null);
+    try {
+      await installPrompt.prompt();
+      return true;
+    } catch { return false; }
   }
 
   function persistCustomization(next, preferenceKey, selection) {
@@ -814,7 +845,7 @@ function App() {
       </div>
 
       {settingsError && <p role="alert" className="settings-notice">{settingsError} <button type="button" onClick={() => setSettingsError('')}>닫기</button></p>}
-      {menuOpen && <CustomizationMenu settings={customization} onSave={saveCustomization} onDelete={deleteCustomization} onClose={closeMenu} pixel={isPixel} fontFamily={fontFamily} showProgress={showProgress} onToggleProgress={toggleProgress} />}
+      {menuOpen && <CustomizationMenu settings={customization} onSave={saveCustomization} onDelete={deleteCustomization} onClose={closeMenu} pixel={isPixel} fontFamily={fontFamily} showProgress={showProgress} onToggleProgress={toggleProgress} onInstall={appInstalled ? null : promptInstall} />}
 
       <div id="preloader">
         <span style={{ fontFamily: "GowunDodum" }}>고운돋움</span>

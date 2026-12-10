@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { colorFields, fontURL, loadWebFont, themeVariables } from './customization.js'
 import ProgressSwitch from './ProgressSwitch.jsx'
 
-/** @param {{ settings: object, onSave: Function, onDelete: Function, onClose: Function, pixel: boolean, fontFamily: string, showProgress: boolean, onToggleProgress: Function }} props */
+const githubIcons = `${import.meta.env.BASE_URL}assets/github.svg`
+
+/** @param {{ settings: object, onSave: Function, onDelete: Function, onClose: Function, pixel: boolean, fontFamily: string, showProgress: boolean, onToggleProgress: Function, onInstall: Function | null }} props */
 /* eslint-disable react/prop-types -- Small internal component contract documented above. */
-export default function CustomizationMenu({ settings, onSave, onDelete, onClose, pixel, fontFamily, showProgress, onToggleProgress }) {
+export default function CustomizationMenu({ settings, onSave, onDelete, onClose, pixel, fontFamily, showProgress, onToggleProgress, onInstall }) {
   const [page, setPage] = useState('menu')
   const [editing, setEditing] = useState(false)
   const [editingId, setEditingId] = useState('')
@@ -17,6 +19,7 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
   const [loadedFont, setLoadedFont] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [showInstallHelp, setShowInstallHelp] = useState(false)
   const dialogRef = useRef(null)
   const previewFontRef = useRef(null)
   const attemptRef = useRef(null)
@@ -159,10 +162,19 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
       if (e.clientX < bounds.left || e.clientX > bounds.right || e.clientY < bounds.top || e.clientY > bounds.bottom) onClose()
     }}
   >
-    <h2 id="practice-menu-title" className={page === 'menu' ? 'wordmark' : undefined}>
-      {page === 'menu' ? 'ttalkkak' : page === 'font' ? '사용자 지정 글꼴' : '사용자 지정 테마'}
-      {editing && <span className="editor-mode">{editingId ? '편집' : '새 항목'}</span>}
-    </h2>
+    <header className="practice-menu-header">
+      <h2 id="practice-menu-title" className={page === 'menu' ? 'wordmark' : undefined}>
+        {page === 'menu' ? 'ttalkkak' : page === 'font' ? '사용자 지정 글꼴' : '사용자 지정 테마'}
+        {editing && <span className="editor-mode">{editingId ? '편집' : '새 항목'}</span>}
+      </h2>
+      {page === 'menu' && <a id="github-repository" href="https://github.com/owjxyz/ttalkkak" target="_blank" rel="noopener noreferrer">
+        <svg className="github-logo" viewBox="0 0 16 16" aria-hidden="true"><use href={`${githubIcons}#github-mark`} /></svg>
+        <span>GitHub Repo<span className="sr-only"> (새 탭에서 열림)</span></span>
+        <svg className="external-link-icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+          <use href={`${githubIcons}#link-external`} />
+        </svg>
+      </a>}
+    </header>
     {page === 'menu' ? <>
       <div className="practice-menu-actions">
         <button id="edit-custom-font" type="button" onClick={() => openList('font')}>사용자 지정 글꼴</button>
@@ -178,8 +190,16 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
       {error && <p role="alert" className="menu-error">{error}</p>}
       <div className="editor-actions">
         <button id="resume-practice" type="button" onClick={onClose}>연습 계속하기</button>
-        <a id="github-repository" href="https://github.com/owjxyz/ttalkkak" target="_blank" rel="noopener noreferrer"><span className="repository-label"><svg className="github-logo" viewBox="0 0 16 16" aria-hidden="true"><use href={`${import.meta.env.BASE_URL}assets/github.svg#github-mark`} /></svg>GitHub Repo</span><span className="sr-only"> (새 탭)</span></a>
+        {onInstall && <button id="install-app" type="button" aria-expanded={showInstallHelp} aria-controls="install-help" onClick={async () => setShowInstallHelp(!await onInstall())}>
+          <svg className="download-icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <use href={`${githubIcons}#download`} />
+          </svg>
+          <span>앱으로 추가</span>
+        </button>}
       </div>
+      {onInstall && <p id="install-help" className="menu-hint" role="status" hidden={!showInstallHelp}>
+        브라우저 메뉴에서 ‘앱 설치’를 선택하세요. iPhone이나 iPad의 Safari에서는 공유 메뉴의 ‘홈 화면에 추가’에서 ‘웹 앱으로 열기’를 켜세요. Mac의 Safari에서는 파일 메뉴의 ‘Dock에 추가’를 사용하세요. 설치한 앱을 온라인에서 한 번 열면 오프라인 연습을 준비합니다.
+      </p>}
     </> : <>
       {!editing ? <div className="saved-presets">
         {settings[page === 'font' ? 'fonts' : 'themes'].length === 0 ? <p className="menu-hint">아직 저장한 항목이 없어요.</p> : <ul>
