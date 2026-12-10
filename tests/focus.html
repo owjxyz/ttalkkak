@@ -18,6 +18,7 @@
 
       const keys = ['Font', 'Theme', 'Best', 'Customization', 'ShowProgress'];
       const backup = keys.map(key => localStorage.getItem(key));
+      const installedAppsDescriptor = Object.getOwnPropertyDescriptor(navigator, 'getInstalledRelatedApps');
       keys.forEach(key => localStorage.removeItem(key));
       localStorage.setItem('Best', '123');
       const root = createRoot(document.getElementById('root'));
@@ -29,6 +30,13 @@
         await settle();
       };
       const escape = () => press('Escape');
+      async function offerInstall(onPrompt = async () => {}) {
+        const prompt = new Event('beforeinstallprompt', { cancelable: true });
+        prompt.prompt = onPrompt;
+        window.dispatchEvent(prompt);
+        await settle();
+        return prompt;
+      }
       try {
         root.render(React.createElement(App));
         for (let i = 0; i < 300 && document.getElementById('textInput')?.disabled !== false; i++) {
@@ -95,6 +103,9 @@
         assert(getComputedStyle(repository).borderWidth === '0px' && repository.getBoundingClientRect().left > document.getElementById('practice-menu-title').getBoundingClientRect().left, 'GitHub must be a borderless link opposite the settings title');
         const externalIcon = repository.querySelector('.external-link-icon');
         assert(externalIcon?.previousElementSibling.textContent.includes('새 탭에서 열림') && externalIcon.getAttribute('aria-hidden') === 'true' && repository.target === '_blank', 'GitHub must show a separate new-tab icon after its label and announce the behavior once');
+        assert(!document.getElementById('install-app'), 'Install must stay hidden until the browser can show its prompt');
+        let prompted = false;
+        const prompt = await offerInstall(async () => { prompted = true; });
         const install = document.getElementById('install-app');
         assert(install?.previousElementSibling?.id === 'resume-practice', 'Install must sit next to Resume');
         const downloadIcon = install.querySelector('.download-icon');
@@ -102,15 +113,6 @@
         for (const [icon, id] of [[externalIcon, 'link-external'], [downloadIcon, 'download']]) {
           assert(icon.querySelector('use')?.getAttribute('href') === `${import.meta.env.BASE_URL}assets/github.svg#${id}`, 'Settings icons must reference their named shapes in the shared SVG');
         }
-        await click('#install-app');
-        assert(install.getAttribute('aria-expanded') === 'true' && !document.getElementById('install-help').hidden, 'Install must show manual instructions when no prompt is available');
-        const prompt = new Event('beforeinstallprompt', { cancelable: true });
-        let prompted = false;
-        prompt.prompt = async () => { prompted = true; };
-        window.dispatchEvent(prompt);
-        await settle();
-        await click('#install-app');
-        assert(prompt.defaultPrevented && prompted && document.getElementById('install-help').hidden, 'Install must use the browser prompt when available');
         for (const [key, expected] of [['ArrowRight', 'install-app'], ['ArrowDown', 'github-repository'], ['ArrowDown', 'edit-custom-font'], ['ArrowDown', 'edit-custom-theme'], ['ArrowDown', 'toggle-progress'], ['ArrowDown', 'resume-practice'], ['ArrowUp', 'toggle-progress'], ['ArrowLeft', 'edit-custom-theme']]) {
           await press(key);
           assert(document.activeElement.id === expected, `${key} must focus ${expected}`);
@@ -138,22 +140,37 @@
         await click('#toggle-progress');
         await escape();
         resumed('Close with ESC after changing progress visibility');
+        await click('#date');
+        await press('ArrowRight');
+        await click('#install-app');
+        assert(prompt.defaultPrevented && prompted && !document.getElementById('install-app') && document.activeElement.id === 'resume-practice', 'Install must use and consume the browser prompt without losing settings focus');
         root.render(null);
         await settle();
         root.render(React.createElement(App));
         await settle();
         await click('#date');
         assert(!progress() && toggle().getAttribute('aria-checked') === 'false', 'Turning progress off must survive reloading the app');
+        await offerInstall();
         await press('ArrowRight');
         window.dispatchEvent(new Event('appinstalled'));
         await settle();
         assert(!document.getElementById('install-app') && document.activeElement.id === 'resume-practice', 'Finishing installation must return focus to Resume when Install was focused');
+        root.render(null);
+        await settle();
+        Object.defineProperty(navigator, 'getInstalledRelatedApps', { configurable: true, value: async () => [{ platform: 'webapp' }] });
+        root.render(React.createElement(App));
+        await settle();
+        await click('#date');
+        await offerInstall();
+        assert(!document.getElementById('install-app'), 'An app already installed in this browser must hide Install in a new tab');
         document.getElementById('result').textContent = 'PASS: practice focus, settings header, install action, arrow navigation, and progress visibility and persistence';
       } catch (error) {
         document.getElementById('result').textContent = `FAIL: ${error.message}`;
         console.error(error);
       } finally {
         root.unmount();
+        if (installedAppsDescriptor) Object.defineProperty(navigator, 'getInstalledRelatedApps', installedAppsDescriptor);
+        else delete navigator.getInstalledRelatedApps;
         keys.forEach((key, index) => backup[index] === null ? localStorage.removeItem(key) : localStorage.setItem(key, backup[index]));
       }
     </script>

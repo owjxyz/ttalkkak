@@ -17,6 +17,12 @@ const fontOptions = [
   { value: 'NeoDunggeunmo', label: 'Neo둥근모', previewFamily: 'NeoDunggeunmo' },
 ];
 
+function restoreInstallFocus() {
+  if (document.activeElement?.id === 'install-app') {
+    document.getElementById('resume-practice')?.focus({ preventScroll: true });
+  }
+}
+
 /**
  * @param {{ id: string, phrase?: string, inputLength?: number, wrongIndices?: number[], activeIndex?: number }} props
  */
@@ -158,32 +164,34 @@ function App() {
   }
 
   useEffect(() => {
+    let active = true;
     function captureInstallPrompt(event) {
       event.preventDefault();
       setInstallPrompt(event);
     }
     function markInstalled() {
-      if (document.activeElement?.id === 'install-app') {
-        document.getElementById('resume-practice')?.focus({ preventScroll: true });
-      }
+      restoreInstallFocus();
       setInstallPrompt(null);
       setAppInstalled(true);
     }
     window.addEventListener('beforeinstallprompt', captureInstallPrompt);
     window.addEventListener('appinstalled', markInstalled);
+    navigator.getInstalledRelatedApps?.().then(apps => {
+      if (active && apps.some(app => app.platform === 'webapp')) markInstalled();
+    }).catch(() => { /* Keep the native install event and standalone checks. */ });
     return () => {
+      active = false;
       window.removeEventListener('beforeinstallprompt', captureInstallPrompt);
       window.removeEventListener('appinstalled', markInstalled);
     };
   }, []);
 
   async function promptInstall() {
-    if (!installPrompt) return false;
-    setInstallPrompt(null);
     try {
       await installPrompt.prompt();
-      return true;
-    } catch { return false; }
+    } catch { /* The browser can withdraw an install prompt before it opens. */ }
+    restoreInstallFocus();
+    setInstallPrompt(current => current === installPrompt ? null : current);
   }
 
   function persistCustomization(next, preferenceKey, selection) {
@@ -845,7 +853,7 @@ function App() {
       </div>
 
       {settingsError && <p role="alert" className="settings-notice">{settingsError} <button type="button" onClick={() => setSettingsError('')}>닫기</button></p>}
-      {menuOpen && <CustomizationMenu settings={customization} onSave={saveCustomization} onDelete={deleteCustomization} onClose={closeMenu} pixel={isPixel} fontFamily={fontFamily} showProgress={showProgress} onToggleProgress={toggleProgress} onInstall={appInstalled ? null : promptInstall} />}
+      {menuOpen && <CustomizationMenu settings={customization} onSave={saveCustomization} onDelete={deleteCustomization} onClose={closeMenu} pixel={isPixel} fontFamily={fontFamily} showProgress={showProgress} onToggleProgress={toggleProgress} onInstall={installPrompt && !appInstalled ? promptInstall : null} />}
 
       <div id="preloader">
         <span style={{ fontFamily: "GowunDodum" }}>고운돋움</span>

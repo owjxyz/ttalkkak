@@ -19,7 +19,6 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
   const [loadedFont, setLoadedFont] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [showInstallHelp, setShowInstallHelp] = useState(false)
   const dialogRef = useRef(null)
   const previewFontRef = useRef(null)
   const attemptRef = useRef(null)
@@ -190,16 +189,13 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
       {error && <p role="alert" className="menu-error">{error}</p>}
       <div className="editor-actions">
         <button id="resume-practice" type="button" onClick={onClose}>연습 계속하기</button>
-        {onInstall && <button id="install-app" type="button" aria-expanded={showInstallHelp} aria-controls="install-help" onClick={async () => setShowInstallHelp(!await onInstall())}>
+        {onInstall && <button id="install-app" type="button" onClick={onInstall}>
           <svg className="download-icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
             <use href={`${githubIcons}#download`} />
           </svg>
           <span>앱으로 추가</span>
         </button>}
       </div>
-      {onInstall && <p id="install-help" className="menu-hint" role="status" hidden={!showInstallHelp}>
-        브라우저 메뉴에서 ‘앱 설치’를 선택하세요. iPhone이나 iPad의 Safari에서는 공유 메뉴의 ‘홈 화면에 추가’에서 ‘웹 앱으로 열기’를 켜세요. Mac의 Safari에서는 파일 메뉴의 ‘Dock에 추가’를 사용하세요. 설치한 앱을 온라인에서 한 번 열면 오프라인 연습을 준비합니다.
-      </p>}
     </> : <>
       {!editing ? <div className="saved-presets">
         {settings[page === 'font' ? 'fonts' : 'themes'].length === 0 ? <p className="menu-hint">아직 저장한 항목이 없어요.</p> : <ul>
