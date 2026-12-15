@@ -83,7 +83,7 @@
         assert(document.getElementById('custom-theme-name'), 'Theme editor must allow a preset name');
         await input('custom-theme-name', 'Ocean');
         await input('custom-background', '#123456');
-        assert(document.body.className === 'dark', 'Draft must not change the active theme');
+        assert(document.body.className === 'system', 'Draft must not change the active theme');
         key(document.activeElement, 'Escape');
         await settle();
         assert(document.querySelector('.saved-presets'), 'Escape from editor must return to its list');
@@ -116,7 +116,7 @@
         };
         await click('save-custom-theme');
         assert(document.querySelector('dialog [role="alert"]') && !localStorage.getItem('Customization'), 'Failed save must retain the draft and show an error');
-        assert(document.body.className === 'dark' && localStorage.getItem('Theme') !== 'custom', 'Failed save must preserve the active preference');
+        assert(document.body.className === 'system' && localStorage.getItem('Theme') === null, 'Failed save must preserve the active preference');
         Storage.prototype.setItem = setItem;
         await click('save-custom-theme');
         assert(JSON.parse(localStorage.getItem('Customization')).themes[0].background === '#123456', 'Saved colors must persist locally');
