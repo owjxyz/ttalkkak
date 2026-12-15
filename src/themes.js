@@ -77,9 +77,9 @@ const telnet = {
   },
 }
 
+export const defaultTheme = 'system'
+
 export const themeOptions = [
-  { value: 'dark', label: 'Dark', colors: dark },
-  { value: 'light', label: 'Light', colors: light },
   { value: 'system', label: 'System(Auto)', colors: { ...dark, styles: {
     ...dark.styles,
     '--theme-preview-background': 'linear-gradient(90deg, #343434 0%, #343434 48%, #8f8f8f 50%, #f3f3f3 52%, #f3f3f3 100%)',
@@ -88,6 +88,8 @@ export const themeOptions = [
     '--theme-preview-outline': light.styles['--theme-preview-outline'],
     '--theme-preview-shadow': light.styles['--theme-preview-shadow'],
   } } },
+  { value: 'dark', label: 'Dark', colors: dark },
+  { value: 'light', label: 'Light', colors: light },
   { value: 'terminal', label: 'Terminal', colors: terminal },
   { value: 'telnet', label: 'Telnet', colors: telnet },
 ]

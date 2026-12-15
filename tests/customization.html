@@ -216,7 +216,7 @@
         document.querySelector('[aria-label="Sea 삭제 확인"]').click();
         await settle();
         assert(JSON.parse(localStorage.getItem('Customization')).themes.length === 1, 'Confirmed delete must remove the stored theme');
-        assert(document.body.className === 'dark' && localStorage.getItem('Theme') === 'dark', 'Deleting the active theme must restore Dark');
+        assert(document.body.className === 'system' && localStorage.getItem('Theme') === 'system', 'Deleting the active theme must restore System');
         key(document.activeElement, 'Escape');
         await settle();
         await click('edit-custom-font');

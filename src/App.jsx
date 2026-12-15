@@ -5,7 +5,7 @@ import { analyzeTyping, getActiveIndex, getCharacterAccuracy, stripAdvanceSpace 
 import { loadPhrases, randomOtherIndex } from './phrases.js'
 import CustomizationMenu from './CustomizationMenu.jsx'
 import { loadWebFont, readCustomization, readPreference, themeVariables } from './customization.js'
-import { themeOptions } from './themes.js'
+import { defaultTheme, themeOptions } from './themes.js'
 
 const fontOptions = [
   { value: 'GowunDodum', label: '고운돋움', previewFamily: 'GowunDodum' },
@@ -96,8 +96,8 @@ function App() {
     return fontOptions.some(option => option.value === saved) || customization.fonts.some(item => item.id === saved) ? saved : 'GowunDodum';
   });
   const [theme, setTheme] = useState(() => {
-    const saved = readPreference('Theme', 'dark');
-    return themeOptions.some(option => option.value === saved) || customization.themes.some(item => item.id === saved) ? saved : 'dark';
+    const saved = readPreference('Theme', defaultTheme);
+    return themeOptions.some(option => option.value === saved) || customization.themes.some(item => item.id === saved) ? saved : defaultTheme;
   });
   const [showProgress, setShowProgress] = useState(() => readPreference('ShowProgress', 'true') !== 'false');
   const [webFont, setWebFont] = useState(null);
@@ -208,7 +208,7 @@ function App() {
     }
     setCustomization(next);
     setFont(current => current.startsWith('custom-font:') && !next.fonts.some(item => item.id === current) ? 'GowunDodum' : current);
-    setTheme(current => current.startsWith('custom-theme:') && !next.themes.some(item => item.id === current) ? 'dark' : current);
+    setTheme(current => current.startsWith('custom-theme:') && !next.themes.some(item => item.id === current) ? defaultTheme : current);
     setSettingsError('');
   }
 
@@ -234,7 +234,7 @@ function App() {
     const next = { ...latest, [listKey]: latest[listKey].filter(item => item.id !== id) };
     const selection = kind === 'font'
       ? (fontOptions.some(item => item.value === font) || next.fonts.some(item => item.id === font) ? font : 'GowunDodum')
-      : (themeOptions.some(item => item.value === theme) || next.themes.some(item => item.id === theme) ? theme : 'dark');
+      : (themeOptions.some(item => item.value === theme) || next.themes.some(item => item.id === theme) ? theme : defaultTheme);
     persistCustomization(next, kind === 'font' ? 'Font' : 'Theme', selection);
     if (kind === 'font') {
       setFont(selection);

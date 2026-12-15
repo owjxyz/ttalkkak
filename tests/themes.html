@@ -18,14 +18,14 @@
       const keys = ['Theme', 'Customization'];
       const backup = keys.map(key => localStorage.getItem(key));
       const originalMatchMedia = window.matchMedia.bind(window);
-      const media = { matches: false, listeners: new Set(), addEventListener(type, listener) { this.listeners.add(listener); }, removeEventListener(type, listener) { this.listeners.delete(listener); } };
+      const media = { matches: true, listeners: new Set(), addEventListener(type, listener) { this.listeners.add(listener); }, removeEventListener(type, listener) { this.listeners.delete(listener); } };
       window.matchMedia = query => query === '(prefers-color-scheme: light)' ? media : originalMatchMedia(query);
       const custom = {
         id: 'custom-theme:00000000-0000-4000-8000-000000000001', name: 'My theme',
         background: '#112233', panel: '#223344', input: '#334455',
         text: '#abcdef', border: '#56789a', accent: '#89abcd', error: '#ef5678',
       };
-      localStorage.setItem('Theme', 'dark');
+      localStorage.removeItem('Theme');
       localStorage.setItem('Customization', JSON.stringify({ fonts: [], themes: [custom] }));
       const { default: App } = await import('../src/App.jsx');
       const root = createRoot(document.getElementById('root'));
@@ -61,6 +61,7 @@
         assert(sample.id ? infoShadow === 'none' : infoShadow.startsWith('rgb(0, 0, 0)'), 'Footer shadows must retain their built-in and custom styles');
         assert(document.querySelector('meta[name="theme-color"]').content === sample.background, 'Browser theme color must use the same palette');
         document.getElementById('themeSelector').click(); await settle();
+        assert(document.querySelector('[data-theme]').dataset.theme === 'system', 'System must be first in the theme selector');
         for (const [value, colors] of Object.entries(samples)) {
           const row = getComputedStyle(document.querySelector(`[data-theme="${value}"]`));
           assert(row.color === rgb(colors.text) && row.backgroundColor === rgb(colors.background), 'Built-in selector previews must keep their own palettes');
@@ -98,6 +99,9 @@
           await settle();
         };
         await type('!');
+        assert(document.body.className === 'system', 'Missing theme preference must default to System');
+        await checkTheme(samples.light);
+        media.matches = false;
         for (const [value, sample] of Object.entries(samples)) {
           await select(value); await checkTheme(sample);
         }
