@@ -92,4 +92,13 @@ export const themeOptions = [
   { value: 'light', label: 'Light', colors: light },
   { value: 'terminal', label: 'Terminal', colors: terminal },
   { value: 'telnet', label: 'Telnet', colors: telnet },
+  { value: 'dongji', label: '동지', colors: {
+    background: '#7e6767', panel: '#aea2a2', input: '#f3f3f3',
+    text: '#504a49', border: '#c9c9c9', accent: '#403535', error: '#e2d17e',
+  } },
+  { value: 'christmas', label: 'Christmas', colors: {
+    background: '#0c241b', panel: '#1b4633', input: '#981b1e',
+    text: '#ff8285', border: '#b09a6c', accent: '#f5ca72', error: '#ffab99',
+    styles: { '--theme-error-background': '#642423' },
+  } },
 ]
