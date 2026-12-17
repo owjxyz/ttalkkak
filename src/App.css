@@ -300,6 +300,10 @@
 
 .theme-menu .selector-item {
   border-bottom: 1px solid var(--theme-separator);
+}
+
+.theme-menu .selector-item,
+.preset-name.theme-swatch {
   color: var(--theme-text);
   background: var(--theme-preview-background);
   text-shadow: var(--theme-preview-text-shadow);
@@ -671,10 +675,13 @@ kbd { font: inherit; font-size: 0.8em; opacity: 0.7; }
   text-decoration: none;
   cursor: pointer;
 }
+.practice-menu:not(.pixel) .theme-swatch { border-radius: 10px; }
 @supports (corner-shape: superellipse(1.8)) {
   .practice-menu:not(.pixel) { corner-shape: superellipse(1.8); border-radius: 28px; }
   .practice-menu:not(.pixel) input { corner-shape: superellipse(1.8); border-radius: 14px; }
-  .practice-menu:not(.pixel) button, .practice-menu:not(.pixel) a {
+  .practice-menu:not(.pixel) button,
+  .practice-menu:not(.pixel) a,
+  .practice-menu:not(.pixel) .theme-swatch {
     corner-shape: superellipse(1.8);
     border-radius: 18px;
   }
@@ -775,6 +782,8 @@ kbd { font: inherit; font-size: 0.8em; opacity: 0.7; }
 .saved-presets ul { list-style: none; padding: 0; margin: 0 0 12px; max-height: 180px; overflow-y: auto; overscroll-behavior: contain; }
 .saved-presets li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 2px solid var(--theme-border); }
 .preset-name { min-width: 0; overflow-wrap: anywhere; }
+.preset-name small { display: block; opacity: 0.75; }
+.preset-name.theme-swatch { flex: 1; padding: 8px; border: 2px solid var(--theme-border); }
 .preset-row-actions { display: flex; flex-shrink: 0; gap: 8px; }
 
 #github-repository { border: 0; padding: 4px 6px; gap: 6px; background: transparent; font-size: 14px; white-space: nowrap; }

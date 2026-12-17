@@ -872,7 +872,7 @@ function App() {
       </div>
 
       {settingsError && <p role="alert" className="settings-notice">{settingsError} <button type="button" onClick={() => setSettingsError('')}>닫기</button></p>}
-      {menuOpen && <CustomizationMenu settings={customization} onSave={saveCustomization} onDelete={deleteCustomization} onClose={closeMenu} pixel={isPixel} fontFamily={fontFamily} showProgress={showProgress} onToggleProgress={toggleProgress} onInstall={installPrompt && !appInstalled ? promptInstall : null} />}
+      {menuOpen && <CustomizationMenu settings={customization} onSave={saveCustomization} onDelete={deleteCustomization} onClose={closeMenu} pixel={isPixel} fontFamily={fontFamily} webFont={webFont} showProgress={showProgress} onToggleProgress={toggleProgress} onInstall={installPrompt && !appInstalled ? promptInstall : null} />}
 
       <div id="preloader">
         <span style={{ fontFamily: "GowunDodum" }}>고운돋움</span>

@@ -138,6 +138,13 @@
         await input('custom-background', '#345678');
         await click('save-custom-theme');
         assert(JSON.parse(localStorage.getItem('Customization')).themes.length === 2, 'Saving the same name must update, not duplicate');
+        await click('edit-custom-theme');
+        const ocean = document.querySelector('[aria-label="Ocean 편집"]').closest('li').querySelector('.preset-name');
+        const oceanPreview = getComputedStyle(ocean);
+        assert(oceanPreview.color === 'rgb(171, 205, 239)' && oceanPreview.backgroundColor === 'rgb(35, 69, 103)' && oceanPreview.textShadow !== 'none', 'Inactive themes must preview their own text, panel color, and text shadow in the list');
+        assert(localStorage.getItem('Theme') === JSON.parse(localStorage.getItem('Customization')).themes[1].id, 'Previewing themes must preserve the selected theme');
+        key(document.activeElement, 'Escape');
+        await settle();
         await openNew('font');
         await input('custom-font-name', 'My font');
         await input('custom-font-url', 'javascript:alert(1)');
@@ -235,8 +242,13 @@
         await settle();
         assert(JSON.parse(localStorage.getItem('Customization')).fonts.length === 1, 'Confirmed delete must remove the stored font');
         assert(localStorage.getItem('Font') === 'GowunDodum', 'Deleting the active font must restore the default');
+        const fontName = document.querySelector('[aria-label="My font 편집"]').closest('li').querySelector('.preset-name span');
+        await waitFor(() => fontName.style.fontFamily.startsWith('TtalkkakCustom_'));
+        const previewFace = [...document.fonts].find(face => face.family === fontName.style.fontFamily);
+        assert(previewFace?.status === 'loaded' && document.getElementById('boxes').style.fontFamily === 'GowunDodum', 'Inactive font previews must load without changing the practice font');
         key(document.activeElement, 'Escape');
         await settle();
+        assert(!document.fonts.has(previewFace), 'Leaving the list must release its preview font');
         await click('resume-practice');
         await click('fontSelector');
         assert(!document.getElementById('fontList').textContent.includes('Second font') && document.getElementById('fontList').textContent.includes('My font'), 'Only deleted fonts must disappear from the dropdown');
