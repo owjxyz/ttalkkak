@@ -91,6 +91,7 @@ function App() {
   const indexListRef = useRef([]);
   const composingRef = useRef(false);
   const pendingSpaceRef = useRef(null);
+  const statsRef = useRef(null);
 
   const [customization, setCustomization] = useState(readCustomization);
   const [font, setFont] = useState(() => {
@@ -262,6 +263,25 @@ function App() {
     document.fonts.add(webFont.face);
     return () => { document.fonts.delete(webFont.face); };
   }, [webFont]);
+
+  useEffect(() => {
+    const statsPanel = statsRef.current;
+    function fitCpmLabels() {
+      // Measure with both suffixes present so they can return when space opens up.
+      statsPanel.removeAttribute('data-compact');
+      statsPanel.toggleAttribute('data-compact', statsPanel.scrollWidth > statsPanel.clientWidth);
+    }
+
+    const observer = new ResizeObserver(fitCpmLabels);
+    observer.observe(statsPanel);
+    for (const column of statsPanel.children) observer.observe(column);
+    document.fonts.addEventListener('loadingdone', fitCpmLabels);
+    fitCpmLabels();
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', fitCpmLabels);
+    };
+  }, [fontFamily]);
 
   const showPhrasePair = useCallback(() => {
     const indices = indexListRef.current;
@@ -598,16 +618,16 @@ function App() {
             </button>
           </div>
 
-          <div id="stats" className="box">
+          <div ref={statsRef} id="stats" className="box">
             <div>
-              <div className="element">
+              <div className="element cpm-label">
                 <span>Best</span>
                 <span className="cpm"> CPM</span>
               </div>
               <button id="best" className="element" type="button" onClick={openBestContextMenu} onContextMenu={openBestContextMenu} aria-label={`최고 기록 ${best} CPM, 초기화 메뉴 열기`} aria-expanded={bestMenu.visible} aria-controls="best-context-menu">{best}</button>
             </div>
             <div>
-              <div className="element">
+              <div className="element cpm-label">
                 <span>Current</span>
                 <span className="cpm"> CPM</span>
               </div>

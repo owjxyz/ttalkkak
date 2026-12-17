@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CPM label regression check</title>
+  <div id="root"></div>
+  <pre id="result" style="position:fixed;top:0;left:0;z-index:99999"></pre>
+  <script type="module">
+    // Open /ttalkkak/tests/cpm-labels.html with a viewport at least 900px wide.
+    import React from 'react';
+    import { createRoot } from 'react-dom/client';
+    import App from '../src/App.jsx';
+    import '../src/index.css';
+
+    const root = createRoot(document.getElementById('root'));
+    const result = document.getElementById('result');
+    const keys = ['Font', 'Customization'];
+    const backup = keys.map(key => localStorage.getItem(key));
+    const NativeFontFace = window.FontFace;
+    const wideFont = { id: 'custom-font:00000000-0000-4000-8000-000000000001', name: 'Wide', url: 'https://example.com/wide.woff' };
+    window.FontFace = class extends NativeFontFace {
+      constructor(family) {
+        super(family, 'local("Arial"), local("Liberation Sans")', { sizeAdjust: '150%' });
+      }
+    };
+    const assert = (ok, message) => { if (!ok) throw new Error(message); };
+    const settle = async () => { for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame); };
+    const checkLabels = (visible, message) => {
+      const labels = [...document.querySelectorAll('#stats .cpm')];
+      assert(labels.length === 2 && labels.every(label => (getComputedStyle(label).display !== 'none') === visible), message);
+    };
+    const selectFont = async name => {
+      document.getElementById('fontSelector').click();
+      await settle();
+      [...document.querySelectorAll('#fontList [role="option"]')]
+        .find(option => option.lastElementChild.textContent === name).click();
+      await settle();
+      await document.fonts.ready;
+      await settle();
+    };
+
+    try {
+      localStorage.setItem('Font', 'GowunDodum');
+      localStorage.setItem('Customization', JSON.stringify({ fonts: [wideFont], themes: [] }));
+      root.render(React.createElement(App));
+      await settle();
+      await document.fonts.ready;
+      const boxes = document.getElementById('boxes');
+      checkLabels(true, 'Both CPM suffixes must be visible when they fit');
+      await selectFont(wideFont.name);
+      assert(boxes.style.fontFamily.startsWith('TtalkkakCustom_'), 'The wide custom font must be applied');
+      checkLabels(false, 'Applying a wide custom font must hide both suffixes at the same width');
+      await selectFont('고운돋움');
+      checkLabels(true, 'Switching back to a fitting font must restore both suffixes');
+      boxes.style.maxWidth = '550px';
+      await settle();
+      checkLabels(false, 'Shrinking the layout must hide both suffixes');
+      boxes.style.maxWidth = '';
+      await settle();
+      checkLabels(true, 'Widening the layout must restore both suffixes');
+      result.textContent = 'PASS: CPM suffixes follow available space and font width';
+    } catch (error) {
+      result.textContent = `FAIL: ${error.message}`;
+      console.error(error);
+    } finally {
+      root.unmount();
+      window.FontFace = NativeFontFace;
+      keys.forEach((key, index) => backup[index] === null ? localStorage.removeItem(key) : localStorage.setItem(key, backup[index]));
+    }
+  </script>
+</html>
