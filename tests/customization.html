@@ -252,8 +252,13 @@
         await click('resume-practice');
         await click('fontSelector');
         assert(!document.getElementById('fontList').textContent.includes('Second font') && document.getElementById('fontList').textContent.includes('My font'), 'Only deleted fonts must disappear from the dropdown');
+        const fontOption = [...document.querySelectorAll('#fontList [role="option"]')].find(option => option.lastElementChild.textContent === 'My font');
+        await waitFor(() => fontOption.style.fontFamily.startsWith('TtalkkakCustom_'));
+        const selectorFace = [...document.fonts].find(face => face.family === fontOption.style.fontFamily);
+        assert(selectorFace?.status === 'loaded' && fontOption.getAttribute('aria-selected') === 'false' && localStorage.getItem('Font') === 'GowunDodum', 'The selector must preview an inactive font without applying it');
         key(document.activeElement, 'Escape');
         await settle();
+        assert(!document.fonts.has(selectorFace), 'Closing the selector must release its preview font');
         await click('themeSelector');
         assert(!document.getElementById('themeMenu').textContent.includes('Sea') && document.getElementById('themeMenu').textContent.includes('Forest'), 'Only deleted themes must disappear from the dropdown');
         key(document.activeElement, 'Escape');

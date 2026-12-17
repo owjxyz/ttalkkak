@@ -6,6 +6,7 @@ import { loadPhrases, randomOtherIndex } from './phrases.js'
 import CustomizationMenu from './CustomizationMenu.jsx'
 import { loadWebFont, readCustomization, readPreference, themeVariables } from './customization.js'
 import { defaultTheme, themeOptions } from './themes.js'
+import { useFontPreviews } from './useFontPreviews.js'
 
 const recentPhraseCount = 10;
 
@@ -113,7 +114,6 @@ function App() {
   const customFont = customization.fonts.find(item => item.id === font);
   const customTheme = customization.themes.find(item => item.id === theme);
   const fontFamily = customFont ? (webFont?.url === customFont.url ? webFont.face.family : 'GowunDodum') : font;
-  const availableFonts = [...fontOptions, ...customization.fonts.map(item => ({ value: item.id, label: item.name, previewFamily: webFont?.url === item.url ? webFont.face.family : 'GowunDodum' }))];
   const availableThemes = [...themeOptions, ...customization.themes.map(item => ({ value: item.id, label: item.name, colors: item }))];
   const [currentPhrase, setCurrentPhrase] = useState('');
   const [nextPhrase, setNextPhrase] = useState('');
@@ -128,6 +128,10 @@ function App() {
   const [accuracy, setAccuracy] = useState('100');
   const [bestMenu, setBestMenu] = useState({ visible: false, x: 0, y: 0 });
   const [openedSelector, setOpenedSelector] = useState('');
+  const previewFamily = useFontPreviews(openedSelector === 'font' ? customization.fonts : null, webFont);
+  const availableFonts = [...fontOptions, ...customization.fonts.map(item => ({
+    value: item.id, label: item.name, previewFamily: previewFamily(item.url) || 'GowunDodum',
+  }))];
 
   const [isPixel, setIsPixel] = useState(((font === 'GalmuriMono11') || (font === 'NeoDunggeunmo')) ? true : false);
   const [showFontScrollTopIndicator, setShowFontScrollTopIndicator] = useState(false);

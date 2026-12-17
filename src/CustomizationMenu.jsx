@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { colorFields, fontURL, loadWebFont, themeVariables } from './customization.js'
 import ProgressSwitch from './ProgressSwitch.jsx'
+import { useFontPreviews } from './useFontPreviews.js'
 
 const githubIcons = `${import.meta.env.BASE_URL}assets/github.svg`
 
@@ -17,38 +18,13 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
   const [shadow, setShadow] = useState(false)
   const [textShadow, setTextShadow] = useState('none')
   const [loadedFont, setLoadedFont] = useState(null)
-  const [fontPreviews, setFontPreviews] = useState({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const dialogRef = useRef(null)
   const previewFontRef = useRef(null)
   const attemptRef = useRef(null)
   const previousDeleteRef = useRef('')
-  const listedFonts = page === 'font' && !editing ? settings.fonts : null
-
-  useEffect(() => {
-    setFontPreviews({})
-    if (!listedFonts) return
-
-    let cancelled = false
-    const faces = []
-    const urls = new Set(listedFonts.map(item => item.url))
-    urls.delete(webFont?.url)
-    for (const url of urls) {
-      loadWebFont(url).then(face => {
-        if (cancelled) return
-        document.fonts.add(face)
-        faces.push(face)
-        setFontPreviews(current => ({ ...current, [url]: face.family }))
-      }).catch(() => {
-        if (!cancelled) setFontPreviews(current => ({ ...current, [url]: null }))
-      })
-    }
-    return () => {
-      cancelled = true
-      for (const face of faces) document.fonts.delete(face)
-    }
-  }, [listedFonts, webFont])
+  const previewFamily = useFontPreviews(page === 'font' && !editing ? settings.fonts : null, webFont)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -227,8 +203,8 @@ export default function CustomizationMenu({ settings, onSave, onDelete, onClose,
         {settings[page === 'font' ? 'fonts' : 'themes'].length === 0 ? <p className="menu-hint">아직 저장한 항목이 없어요.</p> : <ul>
           {settings[page === 'font' ? 'fonts' : 'themes'].map(item => <li key={item.id}>
             {page === 'font' ? <div className="preset-name">
-              <span style={{ fontFamily: (webFont?.url === item.url ? webFont.face.family : fontPreviews[item.url]) || 'GowunDodum' }}>{item.name}</span>
-              {fontPreviews[item.url] === null && webFont?.url !== item.url && <small>미리보기 불가</small>}
+              <span style={{ fontFamily: previewFamily(item.url) || 'GowunDodum' }}>{item.name}</span>
+              {previewFamily(item.url) === null && <small>미리보기 불가</small>}
             </div> : <span className="preset-name theme-swatch" style={themeVariables(item)}>{item.name}</span>}
             {deleteId === item.id ? <div className="preset-row-actions">
               <button type="button" data-confirm-delete={item.id} aria-label={`${item.name} 삭제 확인`} onClick={() => {
