@@ -40,7 +40,11 @@ test('invalid entries are skipped and one valid phrase remains usable', async ()
   assert.deepEqual(phrases, ['테스트'])
 })
 
-test('one phrase stays selectable while multiple phrases rotate away from the current one', () => {
-  assert.equal(randomOtherIndex(1, 0), 0)
-  for (let i = 0; i < 20; i++) assert.notEqual(randomOtherIndex(3, 1), 1)
+test('only the requested recent phrases are excluded, with at least one candidate left', (t) => {
+  t.mock.method(Math, 'random', () => 0)
+  assert.equal(randomOtherIndex(11, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 10), 0)
+  assert.equal(randomOtherIndex(3, [1, 0, 2], 10), 1)
+  assert.equal(randomOtherIndex(3, [1, 0, 2], 1), 0)
+  assert.equal(randomOtherIndex(1, [0], 10), 0)
+  assert.equal(randomOtherIndex(2, [0, 1], 0), 0)
 })

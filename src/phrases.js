@@ -16,8 +16,13 @@ export async function loadPhrases(url, signal, fetcher = fetch) {
   return phrases
 }
 
-export function randomOtherIndex(length, currentIndex) {
+export function randomOtherIndex(length, history, excludeCount) {
   if (length < 2) return 0
-  const index = Math.floor(Math.random() * (length - 1))
-  return index >= currentIndex ? index + 1 : index
+  const recentCount = Math.min(excludeCount, length - 1)
+  const excluded = new Set(history.slice(Math.max(0, history.length - recentCount)))
+  const candidates = []
+  for (let index = 0; index < length; index++) {
+    if (!excluded.has(index)) candidates.push(index)
+  }
+  return candidates[Math.floor(Math.random() * candidates.length)]
 }

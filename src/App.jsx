@@ -7,6 +7,8 @@ import CustomizationMenu from './CustomizationMenu.jsx'
 import { loadWebFont, readCustomization, readPreference, themeVariables } from './customization.js'
 import { defaultTheme, themeOptions } from './themes.js'
 
+const recentPhraseCount = 10;
+
 const fontOptions = [
   { value: 'GowunDodum', label: '고운돋움', previewFamily: 'GowunDodum' },
   { value: 'GowunBatang', label: '고운바탕', previewFamily: 'GowunBatang' },
@@ -282,13 +284,13 @@ function App() {
     }
   }, []);
 
-  function phraseInit() {
+  const phraseInit = useCallback(() => {
     const count = phrasesRef.current.length;
     if (!count) return;
-    const first = Math.floor(Math.random() * count);
-    indexListRef.current = [first, randomOtherIndex(count, first)];
+    const first = randomOtherIndex(count, [], 0);
+    indexListRef.current = [first, randomOtherIndex(count, [first], recentPhraseCount)];
     showPhrasePair();
-  }
+  }, [showPhrasePair]);
 
   function toPrevPhrase() {
     if (indexListRef.current.length <= 2) return;
@@ -299,8 +301,7 @@ function App() {
   function toNextPhrase() {
     const indices = indexListRef.current;
     if (indices.length < 2) return;
-    const current = indices[indices.length - 1];
-    indices.push(randomOtherIndex(phrasesRef.current.length, current));
+    indices.push(randomOtherIndex(phrasesRef.current.length, indices, recentPhraseCount));
     showPhrasePair();
   }
 
@@ -462,16 +463,14 @@ function App() {
     loadPhrases(`${import.meta.env.BASE_URL}phrase.json`, controller.signal)
       .then(phrases => {
         phrasesRef.current = phrases;
-        const first = Math.floor(Math.random() * phrases.length);
-        indexListRef.current = [first, randomOtherIndex(phrases.length, first)];
-        showPhrasePair();
+        phraseInit();
       })
       .catch(error => {
         if (error.name !== 'AbortError') setLoadError(error.message);
       })
       .finally(() => { if (!controller.signal.aborted) setLoadingPhrases(false); });
     return () => controller.abort();
-  }, [showPhrasePair, loadAttempt]);
+  }, [phraseInit, loadAttempt]);
 
   useEffect(() => {
     document.body.className = customTheme ? 'custom' : theme;
