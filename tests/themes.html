@@ -44,8 +44,8 @@
         light: { background: '#f3f3f3', input: '#f3f3f3', text: '#343434', error: '#cc0000', menu: '#ffffff' },
         terminal: { background: '#000000', input: '#000000', text: '#00f900', error: '#ff0080', menu: '#000000' },
         telnet: { background: '#00007d', input: '#00007d', text: '#ffffff', error: '#ff6666', menu: '#00007d' },
-        dongji: { background: '#7e6767', panel: '#aea2a2', input: '#f3f3f3', text: '#504a49', border: '#c9c9c9', accent: '#403535', error: '#e2d17e', infoShadow: false },
-        christmas: { background: '#0c241b', panel: '#1b4633', input: '#981b1e', text: '#ff8285', border: '#b09a6c', accent: '#f5ca72', error: '#ffab99', errorBackground: '#642423', infoShadow: false },
+        dongji: { background: '#7e6767', panel: '#aea2a2', input: '#f3f3f3', text: '#504a49', border: '#c9c9c9', accent: '#403535', error: '#e2d17e', textShadowColor: 'rgba(0, 0, 0, 0.2)' },
+        christmas: { background: '#0c241b', panel: '#1b4633', input: '#981b1e', text: '#ff8285', border: '#b09a6c', accent: '#f5ca72', error: '#ffab99', errorBackground: '#642423', textShadowColor: 'rgb(0, 0, 0)' },
       };
       async function checkTheme(sample) {
         const body = getComputedStyle(document.body);
@@ -62,7 +62,11 @@
         assert(errorStyle.color === rgb(sample.error), 'Typing errors must use the error variable');
         if (sample.errorBackground) assert(errorStyle.backgroundColor === rgb(sample.errorBackground), 'Typing errors must use the theme’s highlight background');
         const infoShadow = getComputedStyle(document.getElementById('info')).textShadow;
-        assert(sample.id || sample.infoShadow === false ? infoShadow === 'none' : infoShadow.startsWith('rgb(0, 0, 0)'), 'Footer shadow must follow the selected theme');
+        assert(sample.id ? infoShadow === 'none' : infoShadow.startsWith(sample.textShadowColor || 'rgb(0, 0, 0)'), 'Footer shadow must follow the selected theme');
+        if (sample.textShadowColor) {
+          assert(input.textShadow.startsWith(sample.textShadowColor), 'Typing input must use the selected text shadow strength');
+          assert(getComputedStyle(document.getElementById('main-box')).boxShadow.startsWith('rgba(0, 0, 0, 0.5)'), 'Practice panel must use the theme’s border shadow');
+        }
         assert(document.querySelector('meta[name="theme-color"]').content === sample.background, 'Browser theme color must use the same palette');
         document.getElementById('themeSelector').click(); await settle();
         assert(document.querySelector('[data-theme]').dataset.theme === 'system', 'System must be first in the theme selector');
